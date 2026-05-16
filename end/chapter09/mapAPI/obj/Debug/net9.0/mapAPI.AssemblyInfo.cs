@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("mapAPI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b33f72740311a11d3a529deff135e6ebff00a015")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d70542f4b2a0d61160f8a585197fb6e14475622d")]
 [assembly: System.Reflection.AssemblyProductAttribute("mapAPI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("mapAPI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

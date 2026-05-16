@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.Sqlite;
 using Bogus;
 using CountBy.Services;
+using System.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,10 +17,51 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 // Register DbContext with the shared connection
-builder.Services.AddDbContext<AppDbContext>(options => 
+builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(connection));
-    
+
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = (context) =>
+    {
+        var httpContext = context.HttpContext;
+        context.ProblemDetails.Extensions["traceId"] = Activity.
+                   Current?.Id ?? httpContext.TraceIdentifier;
+        context.ProblemDetails.Extensions["supportContact"] =
+            "support@example.com";
+
+        if (context.ProblemDetails.Status == StatusCodes.
+            Status401Unauthorized)
+        {
+            context.ProblemDetails.Title = "Unauthorized Access";
+            context.ProblemDetails.Detail = "You are not authorized to access this resource.";
+        }
+
+        if (context.ProblemDetails.Status == StatusCodes.
+    Status204NoContent)
+        {
+            context.ProblemDetails.Title = "No Content";
+            context.ProblemDetails.Detail = "No  Content";
+        }
+
+
+        else if (context.ProblemDetails.Status == StatusCodes.
+               Status404NotFound)
+        {
+            context.ProblemDetails.Title = "Resource Not Found";
+            context.ProblemDetails.Detail = "The resource you are looking for was not found.";
+        }
+
+        else
+        {
+            context.ProblemDetails.Title = "An unexpected error occurred";
+            context.ProblemDetails.Detail = "An unexpected error occurred.Please try again later.";
+        }
+    };
+});
+
 builder.Services.AddScoped<IProductReadService, ProductReadService>();
+builder.Services.AddScoped<IProductsService, ProductsService>();
 
 var app = builder.Build();
 
@@ -28,7 +70,7 @@ using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     context.Database.EnsureCreated();
-    
+
     if (!context.Products.Any())
     {
         var productFaker = new Faker<Product>()
